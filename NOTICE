@@ -1,0 +1,32 @@
+ModularVoiceChat
+Copyright 2020-2026 Nathanaëlle Pastor-Guérin
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+
+The classes of the audio.micro and audio.speaker packages are modified
+versions of classes from U-Team's Voice-Chat mod
+(https://github.com/MC-U-Team/Voice-Chat), licensed under the Apache
+License, Version 2.0.
+Copyright 2017-2021 U-Team (https://u-team.info)
+
+
+The release jar bundles the following libraries. Their license texts are
+in the licenses folder, in this repository and inside the jar.
+
+- Kryo 2.24.0, KryoNet 2.22.0-RC1, MinLog 1.2, ReflectASM and
+  JsonBeans 0.7: BSD 3-Clause License, Copyright Nathan Sweet.
+- ASM, bundled inside ReflectASM: BSD 3-Clause License,
+  Copyright INRIA, France Telecom.
+- Objenesis 2.1: Apache License, Version 2.0.
+  Objenesis
+  Copyright 2006-2013 Joe Walnes, Henri Tremblay, Leonardo Mesquita
+- opus-jni 1.0 by LabyMod: GNU Lesser General Public License 3.0.
+  Source: https://github.com/LabyMod/opus-jni/tree/1.0.0
+  Its classes are bundled unmodified.
+- libopus, inside the native binaries of opus-jni: BSD 3-Clause License,
+  Copyright Xiph.Org and the contributors listed in licenses/Opus.txt.
+
+Kryo, KryoNet, MinLog, ReflectASM, JsonBeans, ASM and Objenesis are
+relocated under fr.nathanaelle2611.modularvoicechat.shadow, so they cannot
+conflict with another mod's copy.
