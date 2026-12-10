@@ -4,7 +4,6 @@ import fr.nathanaelle2611.modularvoicechat.ModularVoiceChat;
 import fr.nathanaelle2611.modularvoicechat.audio.AudioTester;
 import fr.nathanaelle2611.modularvoicechat.client.ClientEventHandler;
 import fr.nathanaelle2611.modularvoicechat.config.ClientConfig;
-import fr.nathanaelle2611.modularvoicechat.server.command.VoiceMute;
 import fr.nathanaelle2611.modularvoicechat.server.command.VoiceMuteClient;
 import fr.nathanaelle2611.modularvoicechat.util.OpusLoader;
 import net.minecraft.client.Minecraft;

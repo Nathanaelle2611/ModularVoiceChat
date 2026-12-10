@@ -6,12 +6,10 @@ import fr.nathanaelle2611.modularvoicechat.network.objects.HelloImAPlayer;
 import fr.nathanaelle2611.modularvoicechat.network.objects.KryoObjects;
 import fr.nathanaelle2611.modularvoicechat.util.Helpers;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.text.TextComponentString;
 
 import java.io.IOException;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -27,8 +25,10 @@ public class VoiceClient
     private String host;
     /* The Client */
     private Client client;
-    /* Is handshake done */
-    private boolean handshakeDone = false;
+    /* Secret the VoiceServer expects for this player */
+    private final String token;
+    /* Is handshake done. Set by the network thread, read by the reconnect thread. */
+    private volatile boolean handshakeDone = false;
 
     private final ScheduledExecutorService RECONNECT_SERVICE = Executors.newSingleThreadScheduledExecutor();
 
@@ -36,12 +36,15 @@ public class VoiceClient
      * Constructor
      * @param playerName the player name
      * @param port the server port
+     * @param token the secret received from the Minecraft server
      */
-    VoiceClient(String playerName, String host, int port)
+    VoiceClient(String playerName, String host, int port, String token)
     {
         this.port = port;
         this.host = host;
-        this.client = new Client(10000000, 10000000);
+        this.token = token;
+        // Write buffer, object buffer: an Opus frame is at most 1000 bytes.
+        this.client = new Client(65536, 8192);
         client.start();
         KryoObjects.registerObjects(client.getKryo());
         client.addListener(new KryoNetClientListener(this));
@@ -50,14 +53,13 @@ public class VoiceClient
             {
                 try
                 {
-                    Helpers.log(String.format("Try to connect to the UDP server! [%s:%s]", host, this.port));
+                    Helpers.log("Connecting to the VoiceServer " + host + ":" + this.port);
                     client.connect(5000, host, port, port);
                     this.authenticate(playerName);
                 } catch (IOException e)
                 {
-                    e.printStackTrace();
-                    Minecraft.getMinecraft().player.sendMessage(new TextComponentString("§4[" + ModularVoiceChat.MOD_NAME + "] §c" + I18n.format("mvc.error.cantconnect")));
-                    Helpers.log("Failed to connect to VoiceServer.");
+                    Helpers.LOGGER.error("Failed to connect to VoiceServer.", e);
+                    tellPlayer("§4[" + ModularVoiceChat.MOD_NAME + "] §c" + I18n.format("mvc.error.cantconnect"));
                 }
             }
             else if(host == null)
@@ -78,8 +80,23 @@ public class VoiceClient
     public void setHandshakeDone()
     {
         this.handshakeDone = true;
-        Helpers.log("Successfully authenticate with " + Minecraft.getMinecraft().player.getName());
-        Minecraft.getMinecraft().player.sendMessage(new TextComponentString("§2[" + ModularVoiceChat.MOD_NAME + "] §a" + I18n.format("mvc.messages.connected")));
+        Helpers.log("Authenticated with the VoiceServer.");
+        tellPlayer("§2[" + ModularVoiceChat.MOD_NAME + "] §a" + I18n.format("mvc.messages.connected"));
+    }
+
+    /**
+     * Chat messages go through the game thread: the network threads may get here after the player left.
+     */
+    private static void tellPlayer(String message)
+    {
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() ->
+        {
+            if (mc.player != null)
+            {
+                mc.player.sendMessage(new TextComponentString(message));
+            }
+        });
     }
 
     public boolean isHandshakeDone()
@@ -103,7 +120,7 @@ public class VoiceClient
     private void authenticate(String name)
     {
         Helpers.log("Try authenticate with username " + name);
-        send(new HelloImAPlayer(name));
+        send(new HelloImAPlayer(name, this.token));
     }
 
     /**
@@ -111,8 +128,9 @@ public class VoiceClient
      */
     public void close()
     {
-        this.client.close();
         this.RECONNECT_SERVICE.shutdown();
+        // stop(), not close(): close() keeps KryoNet's update thread running.
+        this.client.stop();
     }
 
     /**

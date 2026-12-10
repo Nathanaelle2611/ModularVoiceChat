@@ -1,6 +1,5 @@
 package fr.nathanaelle2611.modularvoicechat.network.objects;
 
-import fr.nathanaelle2611.modularvoicechat.api.VoiceProperties;
 
 /**
  * This object will be send from the server to the client,

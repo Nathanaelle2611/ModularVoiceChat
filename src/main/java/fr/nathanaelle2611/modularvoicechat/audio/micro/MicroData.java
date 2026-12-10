@@ -7,7 +7,7 @@ import fr.nathanaelle2611.modularvoicechat.util.AudioUtil;
 
 /**
  *
- * Based on: https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/micro/MicroData.java#L8
+ * Modified from U-Team's Voice-Chat (Apache License 2.0, see NOTICE): https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/micro/MicroData.java#L8
  */
 public class MicroData implements NoExceptionCloseable
 {

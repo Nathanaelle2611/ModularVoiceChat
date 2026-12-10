@@ -1,8 +1,6 @@
 package fr.nathanaelle2611.modularvoicechat.audio;
 
-import fr.nathanaelle2611.modularvoicechat.api.VoiceProperties;
 import fr.nathanaelle2611.modularvoicechat.client.gui.GuiConfig;
-import fr.nathanaelle2611.modularvoicechat.client.voice.audio.MicroHandler;
 import fr.nathanaelle2611.modularvoicechat.client.voice.audio.MicroManager;
 import fr.nathanaelle2611.modularvoicechat.client.voice.audio.SpeakerHandler;
 import fr.nathanaelle2611.modularvoicechat.client.voice.audio.SpeakerManager;

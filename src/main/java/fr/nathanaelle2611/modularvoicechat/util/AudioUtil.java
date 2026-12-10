@@ -88,8 +88,10 @@ public class AudioUtil
             short buf2 = audioSamples[i];
             buf1 = (short) ((buf1 & 0xff) << 8);
             buf2 = (short) (buf2 & 0xff);
-            short res = (short) (buf1 | buf2);
-            res = (short) (res * volume);
+            short sample = (short) (buf1 | buf2);
+            // Above 100 % the product can leave the 16-bit range: clip it instead of letting it wrap around.
+            int scaled = Math.round(sample * volume);
+            short res = (short) Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, scaled));
             // convert back
             array[i] = (byte) res;
             array[i + 1] = (byte) (res >> 8);

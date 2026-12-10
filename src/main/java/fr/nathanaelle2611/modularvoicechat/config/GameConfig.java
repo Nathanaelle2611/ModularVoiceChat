@@ -6,8 +6,9 @@ import fr.nathanaelle2611.modularvoicechat.util.Helpers;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -36,22 +37,21 @@ public abstract class GameConfig
     /**
      * Reading the config file to the Config System
      */
-    public void read() throws IOException {
-        /* if the config file is valid, read the config to the HashMap */
-        if(isConfigValid())
+    public void read() throws IOException
+    {
+        if (this.configFile.exists() && !isConfigValid())
         {
-            CONFIG_VALUES.clear();
-            JsonObject object = getConfigAsJsonObject();
-            object.entrySet().forEach(entry -> CONFIG_VALUES.put(entry.getKey(), entry.getValue()));
-        } else { /* else, just re-create the config-file by default, and try to re-read the config */
-            configFile.delete();
-            configFile.createNewFile();
-            FileWriter writer = new FileWriter(configFile);
-            writer.write("{}");
-            writer.close();
-            this.read();
+            // Keep the broken file, so a typo does not silently cost the user all their settings.
+            File backup = new File(this.configFile.getPath() + ".broken");
+            Files.move(this.configFile.toPath(), backup.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            Helpers.LOGGER.warn("{} is not valid JSON: it was renamed {} and the default settings were restored.", this.configFile.getName(), backup.getName());
         }
-
+        if (!this.configFile.exists())
+        {
+            FileUtils.writeStringToFile(this.configFile, "{}");
+        }
+        CONFIG_VALUES.clear();
+        getConfigAsJsonObject().entrySet().forEach(entry -> CONFIG_VALUES.put(entry.getKey(), entry.getValue()));
     }
 
     public void save() throws IOException
@@ -70,7 +70,7 @@ public abstract class GameConfig
      */
     private boolean isConfigValid()
     {
-        return this.configFile.exists() && Helpers.isValidJson(Helpers.readFileToString(this.configFile)) && getConfigAsJsonObject() != null;
+        return Helpers.isValidJson(Helpers.readFileToString(this.configFile));
     }
 
     /**
@@ -98,7 +98,7 @@ public abstract class GameConfig
             save();
         } catch (IOException e)
         {
-            e.printStackTrace();
+            Helpers.LOGGER.error("Could not save " + this.configFile.getName(), e);
         }
     }
 

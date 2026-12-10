@@ -5,7 +5,7 @@ import fr.nathanaelle2611.modularvoicechat.proxy.ClientProxy;
 import fr.nathanaelle2611.modularvoicechat.util.AudioUtil;
 import fr.nathanaelle2611.modularvoicechat.util.ThreadUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.Entity;
 
 import javax.sound.sampled.*;
 import java.util.Map;
@@ -13,7 +13,7 @@ import java.util.concurrent.*;
 
 /**
  *
- * Based on: https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/speaker/SpeakerData.java
+ * Modified from U-Team's Voice-Chat (Apache License 2.0, see NOTICE): https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/speaker/SpeakerData.java
  */
 public class SpeakerData implements NoExceptionCloseable
 {
@@ -144,7 +144,8 @@ public class SpeakerData implements NoExceptionCloseable
             array = AudioUtil.adjustVolume(array, vol);
             if(ClientProxy.getConfig().isStereo())
             {
-                EntityPlayer speaker = (EntityPlayer) Minecraft.getMinecraft().world.getEntityByID(id);
+                // Any entity will do for the position: the audio test plays under id 0, which may not be a player.
+                Entity speaker = Minecraft.getMinecraft().world == null ? null : Minecraft.getMinecraft().world.getEntityByID(id);
                 if (speaker != null)
                 {
                     try

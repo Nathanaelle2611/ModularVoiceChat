@@ -15,7 +15,7 @@ public class ServerConfig
 
     public static class General
     {
-        @Config.Comment("The vocal-server port")
+        @Config.Comment("The voice-server port, for both TCP and UDP: open both on the firewall.")
         public int port = ModularVoiceChat.DEFAULT_PORT;
 
         @Config.Comment("Define if the micro on the speaking-players will be rendered.")
@@ -24,7 +24,7 @@ public class ServerConfig
         @Config.Comment("The used voice-dispatcher")
         public Dispatcher dispatcher = new Dispatcher();
 
-        @Config.Comment({"This field is optionnal, but may correct some issue with connecting to voice-server!", "By providing an given hostname you are assured that all players use the same."})
+        @Config.Comment({"The address clients connect to for voice. Empty: the address they joined the Minecraft server with.", "Set it if players cannot connect to the voice server, for instance behind a proxy."})
         public String forcedHostname = "";
     }
 
@@ -32,9 +32,9 @@ public class ServerConfig
     {
         @Config.Comment({"The DispatchType", " - \"distanced\" for a distance-based voice-dispatch", " - \"global\" for a global, to all players, voice-dispatch"})
         public String dispatchType = "distanced";
-        @Config.Comment({})
+        @Config.Comment("With \"distanced\": the distance, in blocks, within which players hear each other.")
         public int maxDistance = 15;
-        @Config.Comment({, })
+        @Config.Comment("With \"distanced\": lower the volume as the distance grows.")
         public boolean fadeOut = true;
 
         public IVoiceDispatcher createDispatcher()

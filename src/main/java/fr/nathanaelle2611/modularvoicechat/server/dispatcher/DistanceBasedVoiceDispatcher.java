@@ -24,7 +24,8 @@ public class DistanceBasedVoiceDispatcher implements IVoiceDispatcher
     {
         for (EntityPlayerMP connectedPlayer : event.getVoiceServer().getConnectedPlayers())
         {
-            if (connectedPlayer != event.getSpeaker())
+            // Same coordinates in another dimension are not "near".
+            if (connectedPlayer != event.getSpeaker() && connectedPlayer.dimension == event.getSpeaker().dimension)
             {
                 double distance = event.getSpeaker().getDistance(connectedPlayer);
                 double maxDistance = this.getHearDistance(event.getSpeaker(), connectedPlayer);

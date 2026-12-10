@@ -8,10 +8,12 @@ public class OpusDecoder implements IAudioDecoder
 
     private OpusCodec codec;
 
-    public OpusDecoder(int sampleRate, int channel, int milliseconds, int bufferSize)
+    public OpusDecoder(int sampleRate, int channel, int milliseconds)
     {
         this.codec = OpusCodec.newBuilder()
+                .withSampleRate(sampleRate)
                 .withChannels(channel)
+                .withFrameSize(sampleRate / (1000 / milliseconds))
                 .build();
     }
 

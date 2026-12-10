@@ -1,6 +1,7 @@
 package fr.nathanaelle2611.modularvoicechat.config;
 
 import com.google.gson.JsonPrimitive;
+import fr.nathanaelle2611.modularvoicechat.util.Helpers;
 
 import java.io.File;
 import java.io.IOException;
@@ -23,22 +24,12 @@ public class ClientConfig extends GameConfig
     public ClientConfig(File config)
     {
         super(config);
-        if(!config.exists())
-        {
-            try
-            {
-                config.createNewFile();
-            } catch (IOException e)
-            {
-                e.printStackTrace();
-            }
-        }
         try
         {
             read();
         } catch (IOException e)
         {
-            e.printStackTrace();
+            Helpers.LOGGER.error("Could not read " + config.getName(), e);
         }
     }
 
