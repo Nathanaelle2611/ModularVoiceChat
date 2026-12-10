@@ -1,98 +1,78 @@
-buildscript {
-    repositories {
-        jcenter()
-        maven { url = "https://files.minecraftforge.net/maven" }
-        maven { url = "https://jitpack.io/" }
+plugins {
+    id 'java'
+    id 'xyz.wagyourtail.unimined' version '1.4.9-kappa'
+    id 'com.gradleup.shadow' version '9.2.2'
+}
 
-    }
-    dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
-        classpath 'com.github.jengelman.gradle.plugins:shadow:1.2.4'
+version = '2.0.0'
+group = 'fr.nathanaelle2611.modularvoicechat'
+base {
+    archivesName = 'ModularVoiceChat'
+}
 
+// Forge 1.12.2 runs on Java 8.
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
     }
 }
 
-apply plugin: 'net.minecraftforge.gradle.forge'
-
-//Only edit below this line, the above code adds and enables the necessary things for Forge to be setup.
-apply plugin: 'com.github.johnrengelman.shadow'
-
-
-version = "1.1.1"
-group = "fr.nathanael2611.modularvoicechat" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
-archivesBaseName = "ModularVoiceChat"
-
-sourceCompatibility = targetCompatibility = '1.8' // Need this here so eclipse task generates correctly.
-compileJava {
-    sourceCompatibility = targetCompatibility = '1.8'
+tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-minecraft {
-    version = "1.12.2-14.23.5.2847"
-    runDir = "run"
-
-    // the mappings can be changed at any time, and must be in the following format.
-    // snapshot_YYYYMMDD   snapshot are built nightly.
-    // stable_#            stables are built at the discretion of the MCP team.
-    // Use non-default mappings at your own risk. they may not always work.
-    // simply re-run your setup task after changing the mappings to update your workspace.
-    mappings = "snapshot_20171003"
-    // makeObfSourceJar = false // an Srg named sources jar is made by default. uncomment this to disable.
-}
-
 repositories {
-    maven { url = "https://jitpack.io/" }
+    mavenCentral()
 }
 
+// Libraries bundled inside the mod jar.
 configurations {
-    internal
-    compile.extendsFrom(internal)
+    shade
+    implementation.extendsFrom(shade)
 }
-
-
 
 dependencies {
-
+    // opus-jni stays at 1.0: that version is LGPL-3.0, the later ones are GPL-3.0.
+    shade fileTree(dir: 'libs', include: '*.jar')
+    // Shipped with Minecraft at runtime, missing from the compile classpath.
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.1'
 }
-processResources {
-    // this will ensure that this task is redone when the versions change.
-    inputs.property "version", project.version
-    inputs.property "mcversion", project.minecraft.version
 
-    // replace stuff in mcmod.info, nothing else
-    from(sourceSets.main.resources.srcDirs) {
-        include 'mcmod.info'
+unimined.minecraft {
+    version '1.12.2'
 
-        // replace version and mcversion
-        expand 'version':project.version, 'mcversion':project.minecraft.version
+    mappings {
+        searge()
+        mcp('stable', '39-1.12')
     }
 
-    // copy everything else except the mcmod.info
-    from(sourceSets.main.resources.srcDirs) {
-        exclude 'mcmod.info'
+    minecraftForge {
+        loader '14.23.5.2860'
     }
+
+    defaultRemapJar = false
+    remap(tasks.shadowJar) {}
 }
 
 shadowJar {
-//    configurations = [project.configurations.compile]
-
-    /*
-    relocate 'org.apache.commons.collections4', 'fr.nathanael2611.repack.org.apache.commons.collections4'
-    relocate 'gnu.trove', 'fr.nathanael2611.repack.gnu.trove'
-    relocate "com.neovisionaries.ws.client", "fr.nathanael2611.repack.com.neovisionaries.ws.client"
-    relocate "com.iwebpp.crypto", "fr.nathanael2611.repack.com.iwebpp.crypto"
-    relocate "net.dv8tion.jda", "fr.nathanael2611.repack.net.dv8tion.jda"
-    relocate "org.json", "fr.nathanael2611.repack.org.json"
-    relocate "okio", "fr.nathanael2611.repack.okio"
-    relocate "okhttp3", "fr.nathanael2611.repack.okhttp3"
-    relocate "okhttp3", "fr.nathanael2611.repack.okhttp3"
-    relocate "org.slf4j", "fr.nathanael2611.repack.org.slf4j"*/
-}
-reobf {
-    shadowJar { }
+    configurations = [project.configurations.shade]
+    // Another mod may bundle a different Kryo version. Opus stays put: its native functions are bound to its class names.
+    relocate 'com.esotericsoftware', 'fr.nathanaelle2611.modularvoicechat.shadow.esotericsoftware'
+    relocate 'org.objenesis', 'fr.nathanaelle2611.modularvoicechat.shadow.objenesis'
+    // The bundled libraries' licenses require their texts to ship with the jar.
+    from(layout.projectDirectory) {
+        include 'LICENSE', 'NOTICE', 'licenses/**'
+    }
 }
 
-artifacts {
-    archives shadowJar
+// The jar to distribute: bundled libraries, Minecraft names remapped for a normal Forge install.
+tasks.named('assemble') {
+    dependsOn 'remapShadowJar'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('mcmod.info') {
+        expand 'version': project.version, 'mcversion': '1.12.2'
+    }
 }
