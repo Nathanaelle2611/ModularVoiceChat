@@ -29,6 +29,8 @@ public class PacketConnectVoice implements IMessage
     private int port;
     /* Player to link name */
     private String playerName;
+    /* Secret the voice client must present to the VoiceServer */
+    private String token;
     /* Show who speak */
     private boolean showWhoSpeak;
 
@@ -44,12 +46,14 @@ public class PacketConnectVoice implements IMessage
      * Constructor
      *
      * @param port VoiceServer port
+     * @param token secret issued by the VoiceServer for this player
      */
-    public PacketConnectVoice(String ip, int port, String playerName, boolean showWhoSpeak)
+    public PacketConnectVoice(String ip, int port, String playerName, String token, boolean showWhoSpeak)
     {
         this.ip = ip;
         this.port = port;
         this.playerName = playerName;
+        this.token = token;
         this.showWhoSpeak = showWhoSpeak;
     }
 
@@ -64,6 +68,7 @@ public class PacketConnectVoice implements IMessage
         this.ip = ByteBufUtils.readUTF8String(buf);
         this.port = buf.readInt();
         this.playerName = ByteBufUtils.readUTF8String(buf);
+        this.token = ByteBufUtils.readUTF8String(buf);
         this.showWhoSpeak = buf.readBoolean();
     }
 
@@ -78,6 +83,7 @@ public class PacketConnectVoice implements IMessage
         ByteBufUtils.writeUTF8String(buf, this.ip);
         buf.writeInt(this.port);
         ByteBufUtils.writeUTF8String(buf, this.playerName);
+        ByteBufUtils.writeUTF8String(buf, this.token);
         buf.writeBoolean(this.showWhoSpeak);
     }
 
@@ -99,14 +105,14 @@ public class PacketConnectVoice implements IMessage
                         Thread.sleep(2000);
                     } catch (InterruptedException e)
                     {
-                        e.printStackTrace();
+                        return;
                     }
                     Helpers.log("Connected to a Minecraft Server, trying to handle voice connection.");
                     if (VoiceClientManager.isStarted()) VoiceClientManager.stop();
                     if (MicroManager.isRunning()) MicroManager.stop();
                     if (SpeakerManager.isRunning()) SpeakerManager.stop();
                     Helpers.log("[pre] Handle VoiceClient start.");
-                    VoiceClientManager.start(message.playerName, host, message.port);
+                    VoiceClientManager.start(message.playerName, host, message.port, message.token);
                     MicroManager.start();
                     SpeakerManager.start();
                     ClientEventHandler.showWhoSpeak = message.showWhoSpeak;

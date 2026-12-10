@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 /**
  *
- * Based on: https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/micro/MicroRecorder.java
+ * Modified from U-Team's Voice-Chat (Apache License 2.0, see NOTICE): https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/micro/MicroRecorder.java
  */
 public class MicroRecorder implements NoExceptionCloseable
 {

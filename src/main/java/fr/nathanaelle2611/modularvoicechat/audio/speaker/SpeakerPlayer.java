@@ -4,43 +4,66 @@ import fr.nathanaelle2611.modularvoicechat.api.VoiceProperties;
 import fr.nathanaelle2611.modularvoicechat.audio.api.NoExceptionCloseable;
 import fr.nathanaelle2611.modularvoicechat.util.ThreadUtil;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
  *
- * Based on: https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/speaker/SpeakerPlayer.java
+ * Modified from U-Team's Voice-Chat (Apache License 2.0, see NOTICE): https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/speaker/SpeakerPlayer.java
  */
 public class SpeakerPlayer implements NoExceptionCloseable
 {
+
+    /* A speaker unheard for this long gives back its thread and its decoder. */
+    private static final long IDLE_MILLIS = 60_000;
 
     private final ExecutorService executor = Executors.newCachedThreadPool(ThreadUtil.createDaemonFactory("speaker player"));
 
     private final SpeakerData speakerData;
 
-    private final Map<Integer, SpeakerBufferPusher> bufferMap;
+    // Filled from the network thread, cleared from the game thread.
+    private final Map<Integer, SpeakerBufferPusher> bufferMap = new ConcurrentHashMap<>();
 
     public SpeakerPlayer(SpeakerData speakerData)
     {
         this.speakerData = speakerData;
-        bufferMap = new HashMap<>();
     }
 
     public void accept(int id, byte[] opusPacket, int volumePercent, VoiceProperties properties)
     {
         if (speakerData.isAvailable(id))
         {
-            if(opusPacket == null)
+            SpeakerBufferPusher pusher = bufferMap.get(id);
+            if (pusher == null)
             {
-                bufferMap.computeIfAbsent(id, $ -> new SpeakerBufferPusher(executor, id, speakerData)).end();
+                this.closeIdle();
+                pusher = bufferMap.computeIfAbsent(id, key -> new SpeakerBufferPusher(executor, key, speakerData));
+            }
+            if (opusPacket == null)
+            {
+                pusher.end();
             }
             else
             {
-                bufferMap.computeIfAbsent(id, $ -> new SpeakerBufferPusher(executor, id, speakerData)).decodePush(opusPacket, volumePercent, properties);
+                pusher.decodePush(opusPacket, volumePercent, properties);
             }
         }
+    }
+
+    private void closeIdle()
+    {
+        long now = System.currentTimeMillis();
+        bufferMap.values().removeIf(pusher ->
+        {
+            boolean idle = pusher.idleTime(now) > IDLE_MILLIS;
+            if (idle)
+            {
+                pusher.close();
+            }
+            return idle;
+        });
     }
 
     @Override

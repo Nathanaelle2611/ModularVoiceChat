@@ -6,7 +6,7 @@ import java.util.concurrent.*;
 
 /**
  *
- * Based on: https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/speaker/SpeakerBuffer.java
+ * Modified from U-Team's Voice-Chat (Apache License 2.0, see NOTICE): https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/speaker/SpeakerBuffer.java
  */
 public class SpeakerBuffer
 {
@@ -18,6 +18,9 @@ public class SpeakerBuffer
         this.queue = new LinkedBlockingQueue<>(size);
     }
 
+    /**
+     * @return the next entry, or null if the waiting thread was interrupted (the pusher is closing)
+     */
     public AudioEntry getNextPacket()
     {
         try
@@ -25,7 +28,8 @@ public class SpeakerBuffer
             return queue.take();
         } catch (InterruptedException ex)
         {
-            throw new AssertionError();
+            Thread.currentThread().interrupt();
+            return null;
         }
     }
 

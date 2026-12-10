@@ -13,12 +13,19 @@ public class HelloImAPlayer
     public String playerName;
 
     /**
+     * The secret the server gave this player through the Minecraft connection (PacketConnectVoice).
+     */
+    public String token;
+
+    /**
      * Constructor
      * @param playerName the name of the player that will be assigned to the connection.
+     * @param token the secret received from the server for this player.
      */
-    public HelloImAPlayer(String playerName)
+    public HelloImAPlayer(String playerName, String token)
     {
         this.playerName = playerName;
+        this.token = token;
     }
 
     /**

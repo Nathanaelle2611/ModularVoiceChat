@@ -187,7 +187,10 @@ public class VoiceDispatchEvent extends PlayerEvent
     {
         for (EntityPlayerMP connectedPlayer : this.voiceServer.getConnectedPlayers())
         {
-            this.dispatchTo(connectedPlayer, voiceVolume, properties, forceOverride);
+            if (connectedPlayer != this.getSpeaker())
+            {
+                this.dispatchTo(connectedPlayer, voiceVolume, properties, forceOverride);
+            }
         }
     }
 

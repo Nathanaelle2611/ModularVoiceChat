@@ -1,14 +1,15 @@
 package fr.nathanaelle2611.modularvoicechat.client;
 
-import com.google.common.collect.Maps;
 import net.minecraft.entity.player.EntityPlayer;
 
-import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SpeakingPlayers
 {
 
-    private static HashMap<Integer, Long> SPEAKING_PLAYERS = Maps.newHashMap();
+    // Written by the audio threads, read by the render thread.
+    private static final Map<Integer, Long> SPEAKING_PLAYERS = new ConcurrentHashMap<>();
 
     public static boolean isTalking(EntityPlayer player)
     {

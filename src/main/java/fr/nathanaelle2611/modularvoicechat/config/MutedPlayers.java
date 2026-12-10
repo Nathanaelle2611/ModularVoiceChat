@@ -3,7 +3,7 @@ package fr.nathanaelle2611.modularvoicechat.config;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonPrimitive;
+import fr.nathanaelle2611.modularvoicechat.util.Helpers;
 
 import java.io.File;
 import java.io.IOException;
@@ -21,22 +21,12 @@ public class MutedPlayers extends GameConfig
     public MutedPlayers(File config)
     {
         super(config);
-        if(!config.exists())
-        {
-            try
-            {
-                config.createNewFile();
-            } catch (IOException e)
-            {
-                e.printStackTrace();
-            }
-        }
         try
         {
             read();
         } catch (IOException e)
         {
-            e.printStackTrace();
+            Helpers.LOGGER.error("Could not read " + config.getName(), e);
         }
     }
 
@@ -55,12 +45,12 @@ public class MutedPlayers extends GameConfig
     public void setMute(String playerName, boolean muted)
     {
         JsonArray array = this.get(MUTED_PLAYERS).getAsJsonArray();
-        for (int i = 0; i < array.size(); i++)
+        // Backwards: removing an element shifts the ones after it.
+        for (int i = array.size() - 1; i >= 0; i--)
         {
-            JsonElement element = array.get(i);
-            if(element.getAsString().equalsIgnoreCase(playerName))
+            if(array.get(i).getAsString().equalsIgnoreCase(playerName))
             {
-                array.remove(element);
+                array.remove(i);
             }
         }
         if(muted)
@@ -72,7 +62,7 @@ public class MutedPlayers extends GameConfig
             save();
         } catch (IOException e)
         {
-            e.printStackTrace();
+            Helpers.LOGGER.error("Could not save the muted players", e);
         }
     }
 

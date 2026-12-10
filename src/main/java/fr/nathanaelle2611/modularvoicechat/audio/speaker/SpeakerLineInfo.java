@@ -2,12 +2,11 @@ package fr.nathanaelle2611.modularvoicechat.audio.speaker;
 
 import fr.nathanaelle2611.modularvoicechat.util.AudioUtil;
 
-import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.SourceDataLine;
 
 /**
  *
- * Based on: https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/speaker/SpeakerLineInfo.java
+ * Modified from U-Team's Voice-Chat (Apache License 2.0, see NOTICE): https://github.com/MC-U-Team/Voice-Chat/blob/1.15.2/audio-client/src/main/java/info/u_team/voice_chat/audio_client/speaker/SpeakerLineInfo.java
  */
 public class SpeakerLineInfo
 {

@@ -3,6 +3,7 @@ package fr.nathanaelle2611.modularvoicechat.client;
 import fr.nathanaelle2611.modularvoicechat.ModularVoiceChat;
 import fr.nathanaelle2611.modularvoicechat.api.VoiceKeyEvent;
 import fr.nathanaelle2611.modularvoicechat.client.gui.GuiConfig;
+import fr.nathanaelle2611.modularvoicechat.client.voice.VoiceClient;
 import fr.nathanaelle2611.modularvoicechat.client.voice.VoiceClientManager;
 import fr.nathanaelle2611.modularvoicechat.client.voice.audio.MicroManager;
 import fr.nathanaelle2611.modularvoicechat.client.voice.audio.SpeakerManager;
@@ -17,7 +18,6 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -84,7 +84,14 @@ public class ClientEventHandler
         if (event.getType() == RenderGameOverlayEvent.ElementType.ALL)
         {
             ScaledResolution resolution = event.getResolution();
-            if (VoiceClientManager.isStarted() && MicroManager.isRunning() && VoiceClientManager.getClient().isConnected())
+            VoiceClient client = VoiceClientManager.getClient();
+            // No client means this server announced no voice server (solo, or a server without the mod): nothing to show.
+            if (client == null)
+            {
+                GlStateManager.color(1, 1, 1, 1F);
+                return;
+            }
+            if (MicroManager.isRunning() && client.isConnected())
             {
                 if (!GuiConfig.audioTesting)
                 {
@@ -139,6 +146,11 @@ public class ClientEventHandler
         {
             if (mc.player == null && mc.world == null)
             {
+                // The network first, so no packet reaches the speakers while they close.
+                if(VoiceClientManager.isStarted())
+                {
+                    VoiceClientManager.stop();
+                }
                 if(SpeakerManager.isRunning())
                 {
                     SpeakerManager.stop();
@@ -146,10 +158,6 @@ public class ClientEventHandler
                 if(MicroManager.isRunning())
                 {
                     MicroManager.stop();
-                }
-                if(VoiceClientManager.isStarted())
-                {
-                    VoiceClientManager.stop();
                 }
             }
             if (ClientProxy.KEY_OPEN_CONFIG.isPressed() && MicroManager.isRunning() && SpeakerManager.isRunning())

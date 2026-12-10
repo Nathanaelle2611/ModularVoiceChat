@@ -4,11 +4,9 @@ import fr.nathanaelle2611.modularvoicechat.config.ServerConfig;
 import fr.nathanaelle2611.modularvoicechat.network.vanilla.PacketConnectVoice;
 import fr.nathanaelle2611.modularvoicechat.network.vanilla.VanillaPacketHandler;
 import fr.nathanaelle2611.modularvoicechat.util.Helpers;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
-import net.minecraftforge.fml.common.gameevent.TickEvent;
-
-import java.util.Random;
 
 public class ServerEventHandler
 {
@@ -18,12 +16,20 @@ public class ServerEventHandler
     {
         if (VoiceServerManager.isStarted())
         {
-            Helpers.log("Requesting " + event.player.getName() + " to connect to voice-server... Sending packet.");
-            VanillaPacketHandler.getInstance().getNetwork().sendTo(new PacketConnectVoice(ServerConfig.generalConfig.forcedHostname, VoiceServerManager.getServer().getPort(), event.player.getName(), ServerConfig.generalConfig.showWhoSpeak), Helpers.getPlayerMP(event.player));
+            EntityPlayerMP player = Helpers.getPlayerMP(event.player);
+            VoiceServer server = VoiceServerManager.getServer();
+            Helpers.log("Requesting " + player.getName() + " to connect to voice-server... Sending packet.");
+            VanillaPacketHandler.getInstance().getNetwork().sendTo(new PacketConnectVoice(ServerConfig.generalConfig.forcedHostname, server.getPort(), player.getName(), server.issueToken(player), ServerConfig.generalConfig.showWhoSpeak), player);
         }
-
     }
 
-
+    @SubscribeEvent
+    public void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
+    {
+        if (VoiceServerManager.isStarted())
+        {
+            VoiceServerManager.getServer().forget(Helpers.getPlayerMP(event.player));
+        }
+    }
 
 }

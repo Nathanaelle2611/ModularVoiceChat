@@ -14,7 +14,8 @@ public class OpusEncoder implements IAudioEncoder
                 .withSampleRate(sampleRate)
                 .withChannels(channel)
                 .withFrameSize(sampleRate / (1000 / milliseconds))
-                .withBitrate(96000).withMaxFrameSize(bufferSize).build();
+                // Opus accepts 6 to 510 kbit/s.
+                .withBitrate(Math.max(6000, Math.min(510000, bitrate))).withMaxFrameSize(bufferSize).build();
     }
 
     @Override

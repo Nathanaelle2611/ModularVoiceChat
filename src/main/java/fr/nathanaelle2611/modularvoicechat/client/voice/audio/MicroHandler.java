@@ -38,18 +38,25 @@ public class MicroHandler implements NoExceptionCloseable
     {
         if (VoiceClientManager.isStarted())
         {
-            if(GuiConfig.audioTesting && opusPacket != null)
+            if (GuiConfig.audioTesting)
             {
-                AudioTester.speaker.receiveVoicePacket(0, opusPacket, 100, VoiceProperties.empty());
-            }
-            else if(this.lastAudioTesting || opusPacket == null)
-            {
-                AudioTester.speaker.receiveEnd(0);
-                this.lastAudioTesting = false;
+                // The audio test plays the microphone back locally and sends nothing to the server.
+                if (opusPacket != null)
+                {
+                    AudioTester.speaker.receiveVoicePacket(0, opusPacket, 100, VoiceProperties.empty());
+                }
+                else
+                {
+                    AudioTester.speaker.receiveEnd(0);
+                }
             }
             else
             {
-                if(opusPacket == null)
+                if (this.lastAudioTesting)
+                {
+                    AudioTester.speaker.receiveEnd(0);
+                }
+                if (opusPacket == null)
                 {
                     VoiceClientManager.getClient().send(new VoiceEndToServer());
                 }
