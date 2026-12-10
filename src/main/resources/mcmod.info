@@ -5,10 +5,10 @@
   "description": "A flexible and modulable VoiceChat mod and API.",
   "version": "${version}",
   "mcversion": "${mcversion}",
-  "url": "https://discord.gg/kSu7eFE",
+  "url": "https://github.com/Nathanaelle2611/ModularVoiceChat",
   "updateUrl": "",
-  "authorList": ["Nathanael2611"],
-  "credits": "This mod was developped by Nathanael2611.",
+  "authorList": ["Nathanaelle2611"],
+  "credits": "Developed by Nathanaelle2611.",
   "logoFile": "/assets/logo.png",
   "screenshots": [],
   "dependencies": []
